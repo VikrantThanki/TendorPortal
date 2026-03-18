@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TenderHub — Official Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy: #0b1f3a;
+      --navy-mid: #122d52;
+      --gold: #c9a84c;
+      --gold-light: #e8c96d;
+      --cream: #f9f5ef;
+      --text-dark: #1a1a2e;
+      --text-muted: #6b7a8d;
+      --white: #ffffff;
+      --border: #e0d9ce;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text-dark); overflow-x: hidden; }
+    h1, h2, h3, h4, h5 { font-family: 'Playfair Display', serif; }
+
+    /* NAVBAR */
+    .navbar { background: var(--navy) !important; border-bottom: 3px solid var(--gold); padding: 14px 0; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+    .navbar-brand { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--white) !important; }
+    .navbar-brand span { color: var(--gold); }
+    .nav-link { color: rgba(255,255,255,0.85) !important; font-weight: 500; font-size: 0.9rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 8px 18px !important; border-radius: 4px; transition: all 0.25s; }
+    .nav-link:hover, .nav-link.active { color: var(--gold) !important; background: rgba(201,168,76,0.1); }
+
+    /* PAGES */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* BUTTONS */
+    .btn-gold { background: var(--gold); color: var(--navy); font-weight: 700; padding: 13px 30px; border-radius: 6px; border: none; font-size: 0.88rem; letter-spacing: 0.05em; text-transform: uppercase; transition: all 0.3s; cursor: pointer; display: inline-block; text-decoration: none; }
+    .btn-gold:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(201,168,76,0.35); color: var(--navy); }
+    .btn-outline-gold { background: transparent; color: var(--gold); border: 2px solid var(--gold); font-weight: 600; padding: 11px 26px; border-radius: 6px; font-size: 0.88rem; letter-spacing: 0.05em; text-transform: uppercase; transition: all 0.3s; cursor: pointer; display: inline-block; text-decoration: none; }
+    .btn-outline-gold:hover { background: rgba(201,168,76,0.1); color: var(--gold-light); }
+    .btn-navy { background: var(--navy); color: var(--gold); border: 2px solid var(--navy); font-weight: 700; padding: 13px 32px; border-radius: 8px; font-size: 0.9rem; letter-spacing: 0.06em; text-transform: uppercase; transition: all 0.3s; cursor: pointer; width: 100%; }
+    .btn-navy:hover { background: transparent; color: var(--navy); }
+
+    /* HERO */
+    .hero { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 60%, #1a3a6b 100%); min-height: 88vh; display: flex; align-items: center; position: relative; overflow: hidden; }
+    .hero::before { content:''; position:absolute; top:-50%; right:-10%; width:700px; height:700px; border-radius:50%; background:radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 70%); pointer-events:none; }
+    .hero h1 { font-size: clamp(2.4rem, 5.5vw, 4.2rem); color: var(--white); line-height: 1.1; margin-bottom: 22px; }
+    .hero h1 span { color: var(--gold); }
+    .hero p { color: rgba(255,255,255,0.75); font-size: 1.1rem; max-width: 500px; line-height: 1.7; margin-bottom: 34px; }
+
+    .hero-badge { display:inline-block; background:rgba(201,168,76,0.15); border:1px solid var(--gold); color:var(--gold); font-size:0.73rem; font-weight:600; letter-spacing:0.15em; text-transform:uppercase; padding:6px 16px; border-radius:30px; margin-bottom:22px; }
+
+    /* STATS */
+    .stats-bar { background: var(--white); border-top: 3px solid var(--gold); padding: 32px 0; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+    .stat-number { font-family: 'Playfair Display', serif; font-size: 2.3rem; color: var(--navy); font-weight: 900; }
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 4px; }
+
+    /* SECTION TITLES */
+    .section-title { font-size: clamp(1.7rem, 3vw, 2.5rem); color: var(--navy); margin-bottom: 14px; }
+    .section-subtitle { color: var(--text-muted); font-size: 1rem; max-width: 520px; margin: 0 auto 48px; line-height: 1.65; }
+    .section-pad { padding: 80px 0; }
+
+    /* FEATURE CARDS */
+    .feature-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 32px 26px; height: 100%; transition: all 0.3s; position: relative; overflow: hidden; }
+    .feature-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:var(--gold); transform:scaleX(0); transition:transform 0.3s; }
+    .feature-card:hover { transform: translateY(-6px); box-shadow: 0 16px 48px rgba(11,31,58,0.12); border-color: rgba(201,168,76,0.3); }
+    .feature-card:hover::before { transform: scaleX(1); }
+    .feature-icon { width:54px; height:54px; background:linear-gradient(135deg, var(--navy), var(--navy-mid)); border-radius:12px; display:flex; align-items:center; justify-content:center; margin-bottom:18px; font-size:1.35rem; color:var(--gold); }
+    .feature-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.65; }
+
+    /* TENDER ROWS */
+    .tender-row { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 18px 22px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; transition: all 0.25s; flex-wrap: wrap; gap: 12px; }
+    .tender-row:hover { border-color: var(--gold); box-shadow: 0 4px 20px rgba(201,168,76,0.12); }
+    .tender-id { font-size: 0.72rem; color: var(--gold); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+    .tender-title { font-weight: 600; color: var(--navy); font-size: 0.95rem; }
+    .tender-dept { font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; }
+    .badge-status { padding: 5px 14px; border-radius: 20px; font-size: 0.74rem; font-weight: 600; }
+    .badge-open { background: #e8f8f0; color: #27ae60; }
+    .badge-closing { background: #fff3e0; color: #e67e22; }
+    .badge-closed { background: #fde8e8; color: #c0392b; }
+
+    /* PORTAL PAGE */
+    .portal-hero { background: linear-gradient(120deg, var(--navy) 0%, #1a3a6b 100%); padding: 72px 0 52px; }
+    .portal-hero h1 { color: var(--white); }
+    .portal-hero p { color: rgba(255,255,255,0.7); font-size: 1.05rem; max-width: 540px; }
+
+    .filter-bar { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+    .form-control, .form-select { border: 1.5px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; transition: border-color 0.2s; }
+    .form-control:focus, .form-select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.15); }
+    .form-label { font-size: 0.83rem; font-weight: 600; color: var(--navy); letter-spacing: 0.04em; margin-bottom: 6px; }
+
+    .tender-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 26px; transition: all 0.3s; position: relative; overflow: hidden; height: 100%; }
+    .tender-card::after { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--gold); border-radius:4px 0 0 4px; }
+    .tender-card:hover { transform: translateY(-4px); box-shadow: 0 12px 36px rgba(11,31,58,0.1); border-color: rgba(201,168,76,0.4); }
+    .tender-card-id { font-size: 0.7rem; color: var(--gold); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px; }
+    .tender-meta { display:flex; flex-wrap:wrap; gap:14px; margin-top:14px; padding-top:14px; border-top:1px solid var(--border); }
+    .tender-meta-item { font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
+    .tender-meta-item i { color: var(--gold); }
+
+    /* STEPS */
+    .step-box { text-align: center; padding: 28px 16px; }
+    .step-number { width:52px; height:52px; background:var(--navy); color:var(--gold); border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Playfair Display',serif; font-size:1.3rem; font-weight:700; margin:0 auto 16px; border:2px solid var(--gold); }
+    .step-box p { font-size: 0.86rem; color: var(--text-muted); line-height: 1.55; }
+
+    /* DOC TABLE */
+    .doc-table th { background: var(--navy); color: var(--gold); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 13px 18px; border: none; }
+    .doc-table td { padding: 13px 18px; vertical-align: middle; font-size: 0.88rem; border-color: var(--border); }
+    .doc-table tr:hover td { background: #f8f4ee; }
+
+    /* CONTACT */
+    .contact-hero { background: linear-gradient(120deg, var(--navy) 0%, #1a3a6b 100%); padding: 72px 0 52px; }
+    .contact-hero h1 { color: var(--white); }
+    .contact-hero p { color: rgba(255,255,255,0.7); font-size: 1.05rem; max-width: 500px; }
+    .contact-card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 30px; height: 100%; text-align: center; transition: all 0.3s; }
+    .contact-card:hover { transform: translateY(-4px); box-shadow: 0 12px 36px rgba(11,31,58,0.1); border-color: rgba(201,168,76,0.3); }
+    .contact-icon { width:60px; height:60px; background:linear-gradient(135deg, var(--navy), var(--navy-mid)); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 18px; font-size:1.4rem; color:var(--gold); }
+    .contact-card p, .contact-card a { font-size: 0.9rem; color: var(--text-muted); text-decoration: none; line-height: 1.65; }
+    .contact-form-wrap { background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 40px; box-shadow: 0 8px 40px rgba(11,31,58,0.07); }
+    .office-info { background: var(--navy); border-radius: 16px; padding: 34px; color: var(--white); height: 100%; }
+    .office-info h4 { font-family: 'Playfair Display', serif; color: var(--gold); margin-bottom: 24px; }
+    .office-detail { display:flex; gap:14px; margin-bottom:18px; }
+    .office-detail i { color: var(--gold); font-size: 1rem; margin-top: 3px; flex-shrink: 0; }
+    .office-detail p { color: rgba(255,255,255,0.8); font-size: 0.9rem; line-height: 1.6; }
+
+    /* ALERT */
+    .alert-notice { background: rgba(201,168,76,0.1); border: 1px solid var(--gold); border-radius: 10px; color: var(--navy); padding: 14px 20px; font-size: 0.89rem; }
+
+    /* FOOTER */
+    footer { background: var(--navy); border-top: 3px solid var(--gold); color: rgba(255,255,255,0.65); padding: 48px 0 24px; }
+    .footer-brand { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--white); margin-bottom: 10px; }
+    .footer-brand span { color: var(--gold); }
+    footer h6 { color: var(--gold); font-size: 0.76rem; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 14px; }
+    footer a { color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.86rem; display: block; margin-bottom: 8px; transition: color 0.2s; }
+    footer a:hover { color: var(--gold); }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; margin-top: 30px; font-size: 0.8rem; }
+
+    /* TOAST */
+    .toast-success { position:fixed; bottom:32px; right:32px; background:var(--navy); color:var(--white); padding:16px 24px; border-radius:10px; border-left:4px solid var(--gold); z-index:9999; font-size:0.9rem; box-shadow:0 8px 32px rgba(0,0,0,0.25); opacity:0; transform:translateY(20px); transition:all 0.4s; pointer-events:none; }
+    .toast-success.show { opacity:1; transform:translateY(0); }
+
+    /* REVEAL */
+    .reveal { opacity:0; transform:translateY(22px); transition:opacity 0.5s ease, transform 0.5s ease; }
+    .reveal.visible { opacity:1; transform:none; }
+
+    @media(max-width:768px) {
+      .hero { min-height:auto; padding:64px 0 48px; }
+      .contact-form-wrap { padding: 24px 18px; }
+      .tender-row { flex-direction:column; align-items:flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="#" onclick="navigate('home')">Tender<span>Hub</span></a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <i class="bi bi-list text-white fs-4"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto gap-1">
+        <li class="nav-item"><a class="nav-link active" id="nav-home" href="#" onclick="navigate('home')"><i class="bi bi-house-door me-1"></i>Home</a></li>
+        <li class="nav-item"><a class="nav-link" id="nav-portal" href="#" onclick="navigate('portal')"><i class="bi bi-folder2-open me-1"></i>Portal Information</a></li>
+        <li class="nav-item"><a class="nav-link" id="nav-contact" href="#" onclick="navigate('contact')"><i class="bi bi-envelope me-1"></i>Contact Us</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ========== HOME PAGE ========== -->
+<div id="page-home" class="page active">
+
+  <section class="hero">
+    <div class="container position-relative" style="z-index:1">
+      <div class="row align-items-center">
+        <div class="col-lg-7">
+          <div class="hero-badge">Official Government Tender Portal</div>
+          <h1>Find & Bid on<br/><span>Public Tenders</span><br/>with Confidence</h1>
+          <p>TenderHub is your centralised platform for discovering, submitting, and managing public procurement tenders across departments and regions.</p>
+          <div class="d-flex flex-wrap gap-3">
+            <button class="btn-gold" onclick="navigate('portal')"><i class="bi bi-search me-2"></i>Browse Tenders</button>
+            <button class="btn-outline-gold" onclick="navigate('contact')">Get Assistance <i class="bi bi-arrow-right ms-2"></i></button>
+          </div>
+        </div>
+        <div class="col-lg-5 d-none d-lg-flex justify-content-center">
+          <div style="position:relative;width:300px;height:300px;">
+            <div style="position:absolute;inset:0;border:2px solid rgba(201,168,76,0.3);border-radius:50%;"></div>
+            <div style="position:absolute;inset:22px;border:1px solid rgba(201,168,76,0.15);border-radius:50%;"></div>
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;">
+              <i class="bi bi-building-fill-check" style="font-size:4.5rem;color:var(--gold);"></i>
+              <p style="color:rgba(255,255,255,0.65);font-size:0.82rem;letter-spacing:0.12em;text-transform:uppercase;">Verified Portal</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-bar">
+    <div class="container">
+      <div class="row g-3 text-center">
+        <div class="col-6 col-md-3"><div class="stat-number">2,840+</div><div class="stat-label">Active Tenders</div></div>
+        <div class="col-6 col-md-3"><div class="stat-number">184</div><div class="stat-label">Govt. Departments</div></div>
+        <div class="col-6 col-md-3"><div class="stat-number">₹6,200Cr+</div><div class="stat-label">Total Tender Value</div></div>
+        <div class="col-6 col-md-3"><div class="stat-number">98%</div><div class="stat-label">Transparency Rating</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad" style="background:#fff;">
+    <div class="container">
+      <div class="text-center">
+        <div class="hero-badge" style="background:rgba(11,31,58,0.06);border-color:var(--navy);color:var(--navy);">Why TenderHub</div>
+        <h2 class="section-title mt-3">Built for Transparent<br/>Public Procurement</h2>
+        <p class="section-subtitle">Everything you need to participate in government tenders — from discovery to document submission.</p>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-4 reveal">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+            <h5>Verified & Authentic</h5>
+            <p>All tenders published are verified by respective government departments and comply with GFR 2017 guidelines.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4 reveal">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-bell-fill"></i></div>
+            <h5>Real-Time Alerts</h5>
+            <p>Subscribe to category-specific alerts and never miss a tender. Get notified via email or SMS.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4 reveal">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-file-earmark-arrow-up-fill"></i></div>
+            <h5>Online Submission</h5>
+            <p>Submit bids, upload documents, and pay EMD fees directly through the portal with digital signature support.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4 reveal">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-graph-up-arrow"></i></div>
+            <h5>Bid Tracking</h5>
+            <p>Track your submitted bids in real time. Get updates on evaluation status, L1 results, and award notifications.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4 reveal">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-translate"></i></div>
+            <h5>Multilingual Support</h5>
+            <p>Access tenders in Hindi, English, and 10 regional languages for vendors across India.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4 reveal">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-headset"></i></div>
+            <h5>24/7 Help Desk</h5>
+            <p>Our dedicated support team is available around the clock for technical issues and portal queries.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad">
+    <div class="container">
+      <div class="row align-items-center mb-4">
+        <div class="col">
+          <h2 class="section-title mb-1">Recent Tenders</h2>
+          <p style="color:var(--text-muted);font-size:0.9rem;">Latest published tenders across departments</p>
+        </div>
+        <div class="col-auto">
+          <button class="btn-gold" onclick="navigate('portal')" style="padding:10px 22px;font-size:0.82rem;">View All <i class="bi bi-arrow-right ms-1"></i></button>
+        </div>
+      </div>
+      <div class="tender-row reveal">
+        <div><div class="tender-id">TND/2026/MH/0041</div><div class="tender-title">Construction of Rural Road Network — Phase III</div><div class="tender-dept">Maharashtra PWD · ₹48.6 Cr</div></div>
+        <div class="d-flex align-items-center gap-3 flex-wrap"><div style="font-size:0.8rem;color:var(--text-muted)">Closes: 04 Apr 2026</div><span class="badge-status badge-open">Open</span></div>
+      </div>
+      <div class="tender-row reveal">
+        <div><div class="tender-id">TND/2026/CG/0089</div><div class="tender-title">Supply of Medical Equipment to District Hospitals</div><div class="tender-dept">Health & Family Welfare · ₹12.3 Cr</div></div>
+        <div class="d-flex align-items-center gap-3 flex-wrap"><div style="font-size:0.8rem;color:var(--text-muted)">Closes: 26 Mar 2026</div><span class="badge-status badge-closing">Closing Soon</span></div>
+      </div>
+      <div class="tender-row reveal">
+        <div><div class="tender-id">TND/2026/DL/0117</div><div class="tender-title">IT Infrastructure Upgrade — Smart City Initiative</div><div class="tender-dept">Delhi Municipal Corporation · ₹9.8 Cr</div></div>
+        <div class="d-flex align-items-center gap-3 flex-wrap"><div style="font-size:0.8rem;color:var(--text-muted)">Closes: 15 Apr 2026</div><span class="badge-status badge-open">Open</span></div>
+      </div>
+      <div class="tender-row reveal">
+        <div><div class="tender-id">TND/2026/RJ/0053</div><div class="tender-title">Solar Panel Installation — Government Buildings</div><div class="tender-dept">Rajasthan Energy Dept · ₹22.1 Cr</div></div>
+        <div class="d-flex align-items-center gap-3 flex-wrap"><div style="font-size:0.8rem;color:var(--text-muted)">Closes: 10 Mar 2026</div><span class="badge-status badge-closed">Closed</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding:36px 0 60px;background:#fff;">
+    <div class="container">
+      <div class="alert-notice d-flex align-items-start gap-3">
+        <i class="bi bi-info-circle-fill fs-5" style="color:var(--gold);flex-shrink:0;margin-top:2px;"></i>
+        <div><strong>Important Notice:</strong> All bidders must register using a valid Digital Signature Certificate (DSC) Class II or III. Unregistered vendors cannot submit bids online. For registration assistance, call <strong>1800-XXX-XXXX</strong> (Toll Free).</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ========== PORTAL PAGE ========== -->
+<div id="page-portal" class="page">
+
+  <section class="portal-hero">
+    <div class="container">
+      <div class="hero-badge">Portal Information & Documentation</div>
+      <h1 class="mt-3 mb-3">Tender Portal<br/>Information Hub</h1>
+      <p>Complete documentation, guidelines, and resources to help vendors and departments use TenderHub effectively.</p>
+    </div>
+  </section>
+
+  <section class="section-pad" style="background:#fff;">
+    <div class="container">
+      <h2 class="section-title text-center mb-2">How the Portal Works</h2>
+      <p class="section-subtitle text-center">Step-by-step process for vendors to participate in tenders</p>
+      <div class="row g-4 justify-content-center">
+        <div class="col-md-6 col-lg-3"><div class="step-box"><div class="step-number">1</div><h5 style="font-size:1rem;margin-bottom:8px;">Register & Verify</h5><p>Create your vendor account using PAN/GST details and verify with a valid DSC.</p></div></div>
+        <div class="col-md-6 col-lg-3"><div class="step-box"><div class="step-number">2</div><h5 style="font-size:1rem;margin-bottom:8px;">Search Tenders</h5><p>Browse tenders by category, department, location, or value using our filters.</p></div></div>
+        <div class="col-md-6 col-lg-3"><div class="step-box"><div class="step-number">3</div><h5 style="font-size:1rem;margin-bottom:8px;">Download & Prepare</h5><p>Download the NIT/RFP, read requirements, and prepare your technical & financial bid.</p></div></div>
+        <div class="col-md-6 col-lg-3"><div class="step-box"><div class="step-number">4</div><h5 style="font-size:1rem;margin-bottom:8px;">Submit & Track</h5><p>Upload bid documents, pay EMD online, and track evaluation in real time.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad">
+    <div class="container">
+      <h2 class="section-title mb-2">Active Tender Listings</h2>
+      <p class="mb-4" style="color:var(--text-muted);">Search and filter through currently active tenders</p>
+      <div class="filter-bar mb-4">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-4">
+            <label class="form-label">Search Tender</label>
+            <input type="text" class="form-control" id="searchInput" placeholder="e.g. road, medical, solar..." oninput="filterTenders()">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Department</label>
+            <select class="form-select" id="deptFilter" onchange="filterTenders()">
+              <option value="">All Departments</option>
+              <option>Public Works</option>
+              <option>Health & Welfare</option>
+              <option>Education</option>
+              <option>IT & Technology</option>
+              <option>Energy</option>
+              <option>Transport</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Status</label>
+            <select class="form-select" id="statusFilter" onchange="filterTenders()">
+              <option value="">All Status</option>
+              <option>Open</option>
+              <option>Closing Soon</option>
+              <option>Closed</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <button class="btn-gold w-100" onclick="filterTenders()" style="padding:10px;font-size:0.85rem;"><i class="bi bi-funnel me-1"></i>Filter</button>
+          </div>
+        </div>
+      </div>
+      <div class="row g-4" id="tenderGrid"></div>
+    </div>
+  </section>
+
+  <section class="section-pad" style="background:#fff;">
+    <div class="container">
+      <h2 class="section-title mb-2">Portal Documents & Downloads</h2>
+      <p class="mb-4" style="color:var(--text-muted);">Official documents, circulars, and guidelines for download</p>
+      <div class="table-responsive">
+        <table class="table table-bordered doc-table">
+          <thead>
+            <tr><th>#</th><th>Document Title</th><th>Category</th><th>Date</th><th>Format</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>01</td><td>Vendor Registration Guide v2.1</td><td><span class="badge bg-primary">User Manual</span></td><td>12 Jan 2026</td><td><i class="bi bi-file-earmark-pdf text-danger"></i> PDF</td><td><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1"></i>Download</button></td></tr>
+            <tr><td>02</td><td>Standard Bid Document — Works</td><td><span class="badge bg-success">Template</span></td><td>05 Feb 2026</td><td><i class="bi bi-file-earmark-word text-primary"></i> DOCX</td><td><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1"></i>Download</button></td></tr>
+            <tr><td>03</td><td>GFR 2017 — General Financial Rules</td><td><span class="badge bg-warning text-dark">Circular</span></td><td>01 Mar 2017</td><td><i class="bi bi-file-earmark-pdf text-danger"></i> PDF</td><td><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1"></i>Download</button></td></tr>
+            <tr><td>04</td><td>DSC Registration Procedure</td><td><span class="badge bg-primary">User Manual</span></td><td>20 Nov 2025</td><td><i class="bi bi-file-earmark-pdf text-danger"></i> PDF</td><td><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1"></i>Download</button></td></tr>
+            <tr><td>05</td><td>EMD & Bid Security Guidelines</td><td><span class="badge bg-warning text-dark">Circular</span></td><td>08 Jan 2026</td><td><i class="bi bi-file-earmark-pdf text-danger"></i> PDF</td><td><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1"></i>Download</button></td></tr>
+            <tr><td>06</td><td>Evaluation Matrix — Technical Bids</td><td><span class="badge bg-success">Template</span></td><td>15 Feb 2026</td><td><i class="bi bi-file-earmark-excel text-success"></i> XLSX</td><td><button class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1"></i>Download</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad">
+    <div class="container">
+      <div class="row g-5">
+        <div class="col-lg-4">
+          <h2 class="section-title mb-3">Frequently Asked Questions</h2>
+          <p style="color:var(--text-muted);font-size:0.91rem;line-height:1.7;">Everything you need to know about using TenderHub. Can't find your answer?</p>
+          <button class="btn-gold mt-3" onclick="navigate('contact')" style="padding:11px 22px;font-size:0.84rem;">Contact Support</button>
+        </div>
+        <div class="col-lg-8">
+          <div class="accordion" id="faqAccordion">
+            <div class="accordion-item border mb-2 rounded-3 overflow-hidden">
+              <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">Who can register on TenderHub?</button></h2>
+              <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body" style="font-size:0.9rem;color:var(--text-muted);">Any Indian company, firm, LLP, or individual proprietor with a valid GST registration and PAN can register. Government departments and PSUs can also register as tendering authorities.</div></div>
+            </div>
+            <div class="accordion-item border mb-2 rounded-3 overflow-hidden">
+              <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">Is registration on TenderHub free?</button></h2>
+              <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body" style="font-size:0.9rem;color:var(--text-muted);">Basic registration and browsing are free. Tender document download may involve a nominal fee as specified in each tender. Bid submission and EMD are per each tender's requirements.</div></div>
+            </div>
+            <div class="accordion-item border mb-2 rounded-3 overflow-hidden">
+              <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">What is a Digital Signature Certificate (DSC)?</button></h2>
+              <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body" style="font-size:0.9rem;color:var(--text-muted);">A DSC is a digital equivalent of a physical signature. It is mandatory for signing and submitting bids on the portal. You must obtain a Class II or III DSC from a certified authority (CA) listed by CCA of India.</div></div>
+            </div>
+            <div class="accordion-item border mb-2 rounded-3 overflow-hidden">
+              <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">How do I pay the EMD (Earnest Money Deposit)?</button></h2>
+              <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body" style="font-size:0.9rem;color:var(--text-muted);">EMD can be paid online via NEFT/RTGS, payment gateway (debit/credit card, net banking), or PFMS integration. Physical demand drafts are not accepted on this portal.</div></div>
+            </div>
+            <div class="accordion-item border rounded-3 overflow-hidden">
+              <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">Can I edit my bid after submission?</button></h2>
+              <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion"><div class="accordion-body" style="font-size:0.9rem;color:var(--text-muted);">Yes, you can withdraw and resubmit your bid before the bid closing date and time. After the deadline, no modifications are permitted. Ensure all documents are correct before final submission.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ========== CONTACT PAGE ========== -->
+<div id="page-contact" class="page">
+
+  <section class="contact-hero">
+    <div class="container">
+      <div class="hero-badge">Get in Touch</div>
+      <h1 class="mt-3 mb-3">Contact Our<br/>Support Team</h1>
+      <p>We're here to help vendors, departments, and citizens with any queries related to tender participation and portal usage.</p>
+    </div>
+  </section>
+
+  <section class="section-pad">
+    <div class="container">
+      <div class="row g-4 mb-5">
+        <div class="col-md-4">
+          <div class="contact-card">
+            <div class="contact-icon"><i class="bi bi-telephone-fill"></i></div>
+            <h5>Helpline Numbers</h5>
+            <p>Toll Free: <strong>1800-111-XXXX</strong><br/>Technical: <strong>+91 11 2345 6789</strong><br/>Mon–Sat | 9:00 AM – 6:00 PM</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="contact-card">
+            <div class="contact-icon"><i class="bi bi-envelope-fill"></i></div>
+            <h5>Email Support</h5>
+            <p>General: <a href="mailto:support@tenderhub.gov.in">support@tenderhub.gov.in</a><br/>Technical: <a href="mailto:tech@tenderhub.gov.in">tech@tenderhub.gov.in</a><br/>Response within 24 hours</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="contact-card">
+            <div class="contact-icon"><i class="bi bi-chat-dots-fill"></i></div>
+            <h5>Live Chat Support</h5>
+            <p>Available on the portal dashboard<br/>Mon–Fri | 9:00 AM – 5:00 PM<br/>Average response: 3 minutes</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-5">
+        <div class="col-lg-7">
+          <div class="contact-form-wrap">
+            <h3 class="section-title mb-1" style="font-size:1.65rem;">Send Us a Message</h3>
+            <p class="mb-4" style="color:var(--text-muted);font-size:0.9rem;">Fill in the form and our team will respond within one business day.</p>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Full Name *</label>
+                <input type="text" class="form-control" id="cName" placeholder="Your full name">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Organisation / Company</label>
+                <input type="text" class="form-control" id="cOrg" placeholder="Your organisation">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Email Address *</label>
+                <input type="email" class="form-control" id="cEmail" placeholder="you@example.com">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Phone Number</label>
+                <input type="tel" class="form-control" id="cPhone" placeholder="+91 XXXXX XXXXX">
+              </div>
+              <div class="col-12">
+                <label class="form-label">Query Type</label>
+                <select class="form-select" id="cType">
+                  <option>Vendor Registration Issue</option>
+                  <option>DSC / Digital Signature</option>
+                  <option>Bid Submission Problem</option>
+                  <option>Payment / EMD Issue</option>
+                  <option>Tender Information</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Tender Reference No. (if applicable)</label>
+                <input type="text" class="form-control" id="cRef" placeholder="e.g. TND/2026/MH/0041">
+              </div>
+              <div class="col-12">
+                <label class="form-label">Message *</label>
+                <textarea class="form-control" id="cMsg" rows="5" placeholder="Describe your issue or query in detail..."></textarea>
+              </div>
+              <div class="col-12">
+                <button class="btn-navy" onclick="submitForm()"><i class="bi bi-send me-2"></i>Submit Query</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="office-info">
+            <h4><i class="bi bi-building me-2"></i>Office Address</h4>
+            <div class="office-detail">
+              <i class="bi bi-geo-alt-fill"></i>
+              <p><strong>Head Office:</strong><br/>TenderHub Procurement Authority,<br/>Ministry of Finance Building,<br/>North Block, New Delhi — 110 001</p>
+            </div>
+            <div class="office-detail">
+              <i class="bi bi-clock-fill"></i>
+              <p><strong>Working Hours:</strong><br/>Monday – Friday: 9:00 AM to 6:00 PM<br/>Saturday: 9:00 AM to 1:00 PM<br/>Closed on Gazetted Holidays</p>
+            </div>
+            <div class="office-detail">
+              <i class="bi bi-diagram-3-fill"></i>
+              <p><strong>Regional Offices:</strong><br/>Mumbai · Chennai · Kolkata<br/>Hyderabad · Bengaluru · Ahmedabad · Pune</p>
+            </div>
+            <div class="office-detail">
+              <i class="bi bi-globe2"></i>
+              <p><strong>Portal:</strong><br/>www.tenderhub.gov.in<br/>Accessible 24/7</p>
+            </div>
+            <hr style="border-color:rgba(255,255,255,0.15);margin:18px 0;">
+            <p style="font-size:0.8rem;color:rgba(255,255,255,0.5);"><i class="bi bi-info-circle me-1"></i>For RTI queries, write to the Public Information Officer at the Head Office.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4 col-md-6">
+        <div class="footer-brand">Tender<span>Hub</span></div>
+        <p style="font-size:0.86rem;line-height:1.7;max-width:300px;">India's official public procurement tender portal — ensuring transparency, fairness, and efficiency in government tendering.</p>
+      </div>
+      <div class="col-lg-2 col-md-6">
+        <h6>Navigation</h6>
+        <a href="#" onclick="navigate('home')">Home</a>
+        <a href="#" onclick="navigate('portal')">Portal Info</a>
+        <a href="#" onclick="navigate('contact')">Contact Us</a>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <h6>Quick Links</h6>
+        <a href="#">Register as Vendor</a>
+        <a href="#">Download DSC Guide</a>
+        <a href="#">GFR 2017 Rules</a>
+        <a href="#">Tender Corrigendum</a>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <h6>Contact</h6>
+        <a href="mailto:support@tenderhub.gov.in"><i class="bi bi-envelope me-2"></i>support@tenderhub.gov.in</a>
+        <a href="#"><i class="bi bi-telephone me-2"></i>1800-111-XXXX (Toll Free)</a>
+        <a href="#"><i class="bi bi-geo-alt me-2"></i>North Block, New Delhi</a>
+      </div>
+    </div>
+    <div class="footer-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span>© 2026 TenderHub — Government of India. All Rights Reserved.</span>
+      <span>
+        <a href="#" class="me-3">Privacy Policy</a>
+        <a href="#" class="me-3">Terms of Use</a>
+        <a href="#">Sitemap</a>
+      </span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast-success" id="successToast">
+  <i class="bi bi-check-circle-fill text-success me-2"></i>
+  Your query has been submitted. We'll respond within 24 hours.
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Navigation
+  function navigate(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    document.getElementById('nav-' + page).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(triggerReveal, 100);
+    const menu = document.getElementById('navMenu');
+    if (menu.classList.contains('show')) document.querySelector('.navbar-toggler').click();
+  }
+
+  // Tender Data
+  const tenders = [
+    { id:'TND/2026/MH/0041', title:'Construction of Rural Road Network — Phase III', dept:'Public Works', state:'Maharashtra', value:'₹48.6 Cr', close:'04 Apr 2026', status:'Open' },
+    { id:'TND/2026/CG/0089', title:'Supply of Medical Equipment to District Hospitals', dept:'Health & Welfare', state:'Chhattisgarh', value:'₹12.3 Cr', close:'26 Mar 2026', status:'Closing Soon' },
+    { id:'TND/2026/DL/0117', title:'IT Infrastructure Upgrade — Smart City Initiative', dept:'IT & Technology', state:'Delhi', value:'₹9.8 Cr', close:'15 Apr 2026', status:'Open' },
+    { id:'TND/2026/RJ/0053', title:'Solar Panel Installation — Government Buildings', dept:'Energy', state:'Rajasthan', value:'₹22.1 Cr', close:'10 Mar 2026', status:'Closed' },
+    { id:'TND/2026/UP/0201', title:'Primary School Furniture Supply — 120 Districts', dept:'Education', state:'Uttar Pradesh', value:'₹7.4 Cr', close:'01 May 2026', status:'Open' },
+    { id:'TND/2026/KA/0076', title:'Urban Bus Fleet Procurement — Phase II', dept:'Transport', state:'Karnataka', value:'₹31.5 Cr', close:'20 Mar 2026', status:'Closing Soon' },
+  ];
+
+  function statusClass(s) {
+    if (s === 'Open') return 'badge-open';
+    if (s === 'Closing Soon') return 'badge-closing';
+    return 'badge-closed';
+  }
+
+  function renderTenders(list) {
+    const grid = document.getElementById('tenderGrid');
+    if (!list.length) {
+      grid.innerHTML = `<div class="col-12 text-center py-5" style="color:var(--text-muted)"><i class="bi bi-search fs-1 d-block mb-3"></i>No tenders match your filters.</div>`;
+      return;
+    }
+    grid.innerHTML = list.map(t => `
+      <div class="col-md-6 col-lg-4">
+        <div class="tender-card">
+          <div class="tender-card-id">${t.id}</div>
+          <h5 style="font-size:1.05rem;">${t.title}</h5>
+          <p style="font-size:0.82rem;color:var(--text-muted);margin-top:6px;">${t.state}</p>
+          <div class="tender-meta">
+            <div class="tender-meta-item"><i class="bi bi-building"></i>${t.dept}</div>
+            <div class="tender-meta-item"><i class="bi bi-currency-rupee"></i>${t.value}</div>
+            <div class="tender-meta-item"><i class="bi bi-calendar3"></i>Closes ${t.close}</div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <span class="badge-status ${statusClass(t.status)}">${t.status}</span>
+            <button class="btn btn-sm" style="border:1px solid var(--gold);color:var(--navy);font-size:0.78rem;border-radius:6px;padding:5px 14px;font-weight:600;">View Details</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function filterTenders() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const dept = document.getElementById('deptFilter').value;
+    const status = document.getElementById('statusFilter').value;
+    const filtered = tenders.filter(t => {
+      return (!q || t.title.toLowerCase().includes(q) || t.id.toLowerCase().includes(q))
+          && (!dept || t.dept === dept)
+          && (!status || t.status === status);
+    });
+    renderTenders(filtered);
+  }
+
+  // Contact Form
+  function submitForm() {
+    const name = document.getElementById('cName').value.trim();
+    const email = document.getElementById('cEmail').value.trim();
+    const msg = document.getElementById('cMsg').value.trim();
+    if (!name || !email || !msg) { alert('Please fill in: Name, Email, and Message.'); return; }
+    const toast = document.getElementById('successToast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 4000);
+    ['cName','cEmail','cOrg','cPhone','cRef','cMsg'].forEach(id => document.getElementById(id).value = '');
+  }
+
+  // Scroll Reveal
+  function triggerReveal() {
+    document.querySelectorAll('.reveal').forEach(el => {
+      if (el.getBoundingClientRect().top < window.innerHeight - 60) el.classList.add('visible');
+    });
+  }
+
+  window.addEventListener('scroll', triggerReveal);
+  renderTenders(tenders);
+  triggerReveal();
+</script>
+</body>
+</html>
